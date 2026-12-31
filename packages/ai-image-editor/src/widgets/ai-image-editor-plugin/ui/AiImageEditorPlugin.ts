@@ -143,7 +143,8 @@ export type AiImageEditorPluginConfig = {
  */
 declare module '@uploadcare/file-uploader' {
   interface CustomActivities {
-    [AI_IMAGE_EDITOR_ID]: { params: AiEditorActivityParams };
+    // AI_IMAGE_EDITOR_ID, written out: bundling the types drops the constant, because nothing exports it.
+    'ai-image-editor': { params: AiEditorActivityParams };
   }
   interface CustomLocaleDefinition extends AiImageEditorLocale {}
   interface CustomConfig extends AiImageEditorPluginConfig {

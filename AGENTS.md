@@ -73,9 +73,11 @@ behaviours shape the registrations:
   when that's `null`. So `''` means unset, and a boolean key defaults to
   `false` (a `null` default would arrive as `''`, i.e. present).
 
-The config type is exported from the plugin entry because the bundled
-`plugin.d.ts` drops a type that only the `declare module` augmentation refers
-to.
+The plugin entry exports every type the `declare module` augmentation refers
+to, because the bundled `plugin.d.ts` drops the ones it doesn't export. A
+constant is dropped too, so the activity key is written out there. Bundling
+also copies the block into the other entries, where `vite.config.ts` removes
+it. CI compiles `dist/*.d.ts` without `skipLibCheck` to catch a miss.
 
 ## Shared runtime dependencies are not bundled
 
