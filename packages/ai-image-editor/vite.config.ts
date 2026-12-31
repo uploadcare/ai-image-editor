@@ -9,6 +9,10 @@ import dts from 'vite-plugin-dts';
 // `color-scheme` stops reaching the editor. esbuild keeps the CSS as Vite 6 shipped it.
 const cssMinify = 'esbuild';
 
+/** The plugin's `declare module` block with its comment, up to the brace that closes it. */
+const PLUGIN_AUGMENTATION =
+  /\/\*\*(?:(?!\*\/)[\s\S])*\*\/\s*declare module '@uploadcare\/file-uploader' \{\n[\s\S]*?\n\}\n?/;
+
 export default defineConfig(({ command, mode }) => {
   if (command === 'serve') {
     return {
@@ -89,9 +93,10 @@ export default defineConfig(({ command, mode }) => {
         // that don't have the types it uses. It belongs to the plugin, so it stays only there.
         afterBuild: (files) => {
           for (const [path, content] of files) {
-            const start = content.indexOf("declare module '@uploadcare/file-uploader'");
-            if (basename(path) === 'plugin.d.ts' || start === -1) continue;
-            writeFileSync(path, content.slice(0, content.lastIndexOf('/**', start)));
+            if (basename(path) === 'plugin.d.ts' || !content.includes('declare module')) continue;
+            const rest = content.replace(PLUGIN_AUGMENTATION, '');
+            if (rest.includes('declare module')) throw new Error(`Can't remove the plugin's types from ${path}`);
+            writeFileSync(path, rest);
           }
         },
       }),
