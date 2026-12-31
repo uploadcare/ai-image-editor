@@ -1,4 +1,5 @@
-import { resolve } from 'node:path';
+import { writeFileSync } from 'node:fs';
+import { basename, resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 
@@ -79,6 +80,21 @@ export default defineConfig(({ command, mode }) => {
         },
       },
     },
-    plugins: [dts({ bundleTypes: true, insertTypesEntry: true, exclude: ['**/*.dev.ts', '**/*.test.ts', 'tests/**'] })],
+    plugins: [
+      dts({
+        bundleTypes: true,
+        insertTypesEntry: true,
+        exclude: ['**/*.dev.ts', '**/*.test.ts', 'tests/**'],
+        // Bundling copies the plugin's `declare module` block to the end of every entry, also of those
+        // that don't have the types it uses. It belongs to the plugin, so it stays only there.
+        afterBuild: (files) => {
+          for (const [path, content] of files) {
+            const start = content.indexOf("declare module '@uploadcare/file-uploader'");
+            if (basename(path) === 'plugin.d.ts' || start === -1) continue;
+            writeFileSync(path, content.slice(0, content.lastIndexOf('/**', start)));
+          }
+        },
+      }),
+    ],
   };
 });
